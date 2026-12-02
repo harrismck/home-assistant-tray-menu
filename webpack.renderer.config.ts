@@ -1,3 +1,4 @@
+/// <reference types="webpack-dev-server" />
 import type { Configuration } from 'webpack';
 
 import { rules } from './webpack.rules';
@@ -18,5 +19,10 @@ export const rendererConfig: Configuration = {
   },
   output: {
     publicPath: '../',
+  },
+  devServer: {
+    client: {
+      overlay: false,
+    },
   },
 };

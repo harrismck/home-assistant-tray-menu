@@ -7,11 +7,9 @@ export interface ITaskbarPosition {
   gap: number
 }
 
-export function taskbarPosition(): ITaskbarPosition {
-  const primaryDisplay = screen.getPrimaryDisplay();
-
-  const { bounds } = primaryDisplay;
-  const { workArea } = primaryDisplay;
+export function taskbarPosition(display: Electron.Display): ITaskbarPosition {
+  const { bounds } = display;
+  const { workArea } = display;
   let gap = 0;
   let position: TaskbarPositionsEnum = 'BOTTOM';
   if (bounds.x < workArea.x) {
@@ -31,32 +29,36 @@ export function taskbarPosition(): ITaskbarPosition {
   return { position, gap };
 }
 
-export function repositionPanel(window: BrowserWindow, panelSize: IPanelSize) {
+export function repositionPanel(window: BrowserWindow, panelSize: IPanelSize, display?: Electron.Display) {
   try {
-    const primaryDisplay = screen.getPrimaryDisplay();
-    const taskbar = taskbarPosition();
+    // Position relative to the display the panel should appear on (the one the
+    // tray icon was clicked on), not always the primary display. Otherwise the
+    // panel is placed on the primary monitor, e.g. behind a fullscreen game,
+    // when the taskbar/tray lives on a secondary monitor.
+    const targetDisplay = display ?? screen.getPrimaryDisplay();
+    const taskbar = taskbarPosition(targetDisplay);
 
     if (window) {
       if (taskbar.position === 'LEFT') {
         window.setBounds({
           width: panelSize.width,
           height: panelSize.height,
-          x: primaryDisplay.bounds.x + taskbar.gap,
-          y: primaryDisplay.bounds.y + primaryDisplay.workArea.height - panelSize.height,
+          x: targetDisplay.bounds.x + taskbar.gap,
+          y: targetDisplay.bounds.y + targetDisplay.workArea.height - panelSize.height,
         });
       } else if (taskbar.position === 'TOP') {
         window.setBounds({
           width: panelSize.width,
           height: panelSize.height,
-          x: primaryDisplay.bounds.x + primaryDisplay.workArea.width - panelSize.width,
-          y: primaryDisplay.bounds.y + taskbar.gap,
+          x: targetDisplay.bounds.x + targetDisplay.workArea.width - panelSize.width,
+          y: targetDisplay.bounds.y + taskbar.gap,
         });
       } else {
         window.setBounds({
           width: panelSize.width,
           height: panelSize.height,
-          x: primaryDisplay.bounds.x + primaryDisplay.workArea.width - panelSize.width,
-          y: primaryDisplay.bounds.y + primaryDisplay.bounds.height - panelSize.height - taskbar.gap,
+          x: targetDisplay.bounds.x + targetDisplay.workArea.width - panelSize.width,
+          y: targetDisplay.bounds.y + targetDisplay.bounds.height - panelSize.height - taskbar.gap,
         });
       }
     }

@@ -24,13 +24,45 @@ const queryClient = new QueryClient({
 
 function Fallback() {
   const { reset } = useQueryErrorResetBoundary();
+  // Self-contained styling: this renders outside the app's theme provider, so
+  // it must not depend on the CSS variables the app sets at runtime.
   return (
-    <div style={{ height: 200, padding: 24 }}>
-      There was an error!
-      <br />
-      Please check your API connection by right-clicking on the tray icon and opening settings.
-      <br />
-      <button onClick={() => reset()} type="button" className="bg-accent-main p-2 font-medium">Retry</button>
+    <div
+      style={{
+        margin: 12,
+        padding: 16,
+        borderRadius: 8,
+        background: '#2b2b2b',
+        color: '#f2f2f2',
+        fontFamily: 'system-ui, sans-serif',
+        fontSize: 13,
+        lineHeight: 1.45,
+        display: 'flex',
+        flexDirection: 'column',
+        gap: 10,
+      }}
+    >
+      <div style={{ fontWeight: 600 }}>Cannot reach Home Assistant</div>
+      <div style={{ opacity: 0.75, fontSize: 12 }}>
+        Check your network connection and API settings (right-click the tray icon and open Settings).
+      </div>
+      <button
+        onClick={() => reset()}
+        type="button"
+        style={{
+          alignSelf: 'flex-start',
+          padding: '6px 12px',
+          borderRadius: 6,
+          border: 'none',
+          cursor: 'pointer',
+          fontSize: 13,
+          fontWeight: 500,
+          background: '#3b82f6',
+          color: '#ffffff',
+        }}
+      >
+        Retry
+      </button>
     </div>
   );
 }

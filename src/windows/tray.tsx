@@ -1,6 +1,6 @@
 import {
   app,
-  ipcMain, Menu, nativeTheme, shell, Tray,
+  ipcMain, Menu, nativeTheme, screen, shell, Tray,
 } from 'electron';
 import path from 'path';
 import store from '../store';
@@ -55,9 +55,10 @@ export function createTray() {
   tray.setContextMenu(contextMenu);
 
   tray.on('click', async () => {
-    showPanel();
-    panelWindow.webContents.send('request-height');
-    panelWindow.focus();
+    // Open the panel on whichever display the tray/taskbar was clicked on,
+    // re-evaluated every click so it follows the taskbar across monitors.
+    const display = screen.getDisplayNearestPoint(screen.getCursorScreenPoint());
+    showPanel(display);
   });
 
   panelWindow.webContents.setWindowOpenHandler(({ url }) => {

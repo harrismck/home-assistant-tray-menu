@@ -1,5 +1,5 @@
 import {
-  BrowserWindow, ipcMain,
+  BrowserWindow, ipcMain, screen,
 } from 'electron';
 import { repositionPanel } from './panel-utils';
 import store from '../store';
@@ -25,22 +25,47 @@ const panelSize: IPanelSize = {
 
 let panelWindow: BrowserWindow;
 
+// The display the panel is currently shown on. Remembered so that re-shows
+// triggered by a height change (panel-height IPC) keep the panel on the same
+// monitor instead of jumping back to the primary display.
+let activeDisplay: Electron.Display | null = null;
+
+function resolveDisplay(display?: Electron.Display): Electron.Display {
+  if (display) {
+    return display;
+  }
+  if (activeDisplay) {
+    return activeDisplay;
+  }
+  return screen.getDisplayNearestPoint(screen.getCursorScreenPoint());
+}
+
 // Set brightness panel state (visible or not)
-export function showPanel() {
+export function showPanel(display?: Electron.Display) {
   panelSize.visible = true;
+  activeDisplay = resolveDisplay(display);
 
   panelWindow.restore();
-  repositionPanel(panelWindow, panelSize);
+  repositionPanel(panelWindow, panelSize, activeDisplay);
 
   panelWindow.show();
-  panelWindow.setAlwaysOnTop(true, 'modal-panel');
+  // 'screen-saver' is a high enough level to appear over exclusive-fullscreen
+  // apps (e.g. games) so the panel is actually visible when summoned.
+  panelWindow.setAlwaysOnTop(true, 'screen-saver');
   panelWindow.focus();
   panelWindow.setOpacity(1);
+
+  // Ask the renderer for its current height so the window is sized correctly
+  // on open (the ResizeObserver keeps it in sync afterwards).
+  panelWindow.webContents.send('request-height');
 }
 
 export function hidePanel() {
   panelSize.visible = false;
 
+  // Hide via minimize + opacity (the original, flicker-free approach) rather
+  // than hide(): fully hiding and re-showing a transparent window flashes the
+  // compositor on reopen.
   panelWindow.setAlwaysOnTop(false);
   panelWindow.minimize();
   panelWindow.setOpacity(0);
@@ -53,8 +78,12 @@ ipcMain.on('panel-height', (event, height) => {
   panelSize.height = height + (osTheme === 'win11' ? 24 : 0);
   panelSize.width = 356 + (osTheme === 'win11' ? 24 : 0);
 
+  // While the panel is open, a height change should only resize/reposition the
+  // window. Re-running the full showPanel() sequence (show + focus + opacity +
+  // always-on-top) on every ResizeObserver tick makes the window flicker as
+  // the content settles, so just move it to the new bounds.
   if (panelSize.visible) {
-    showPanel();
+    repositionPanel(panelWindow, panelSize, resolveDisplay());
   }
 });
 
@@ -96,6 +125,17 @@ export function createPanel(): BrowserWindow {
     if (!store.get('settings').development.keepTrayWindowOpen) {
       hidePanel();
     }
+  });
+
+  // Recover from a renderer/GPU crash (which can happen after waking from
+  // sleep). Without this the panel's web contents are gone and left-click
+  // opens nothing until the whole app is restarted; reloading rebuilds them.
+  panelWindow.webContents.on('render-process-gone', () => {
+    if (panelWindow.isDestroyed()) {
+      return;
+    }
+    hidePanel();
+    panelWindow.reload();
   });
 
   return panelWindow;
