@@ -1,4 +1,6 @@
-import { ipcMain, systemPreferences, dialog } from 'electron';
+import {
+  app, ipcMain, systemPreferences, dialog,
+} from 'electron';
 import { readFileSync, writeFileSync } from 'fs';
 import { setOsTheme, setAutoLaunch } from './windows/startup';
 import APIUrlStateEnum from './types/api-state-enum';
@@ -158,8 +160,13 @@ ipcMain.handle('settings:import', async () => {
 export interface SystemAttributes {
   accentColor: string;
   computedOsTheme: 'win10' | 'win11';
+  appVersion: string;
 }
 
-ipcMain.handle('system-attributes:get', async () => ({ accentColor: systemPreferences.getAccentColor(), computedOsTheme: getComputedOsTheme() }));
+ipcMain.handle('system-attributes:get', async () => ({
+  accentColor: systemPreferences.getAccentColor(),
+  computedOsTheme: getComputedOsTheme(),
+  appVersion: app.getVersion(),
+}));
 
 ipcMain.handle('get-latest-version', () => checkForUpdates());

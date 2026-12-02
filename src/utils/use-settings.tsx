@@ -15,6 +15,7 @@ interface ISettingsContext {
   systemAttributes: {
     computedOsTheme: 'win10' | 'win11'
     accentColor: string
+    appVersion: string
   }
 }
 

@@ -20,7 +20,7 @@ export type TFormValues = ISettings['development'];
 export default function Development() {
   const { t } = useTranslation('DEVELOPMENT');
 
-  const { settings, saveSettings } = useSettings();
+  const { settings, saveSettings, systemAttributes } = useSettings();
 
   const formDefaultValues = useMemo<TFormValues>(() => (settings.development), [settings]);
 
@@ -96,6 +96,14 @@ export default function Development() {
               return value;
             }, 2)}
           </Box>
+        </Grid>
+
+        <Grid xs={12}>
+          <Typography variant="caption" color="text.secondary">
+            Version
+            {' '}
+            {systemAttributes.appVersion}
+          </Typography>
         </Grid>
 
         <AutoSave

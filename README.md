@@ -1,7 +1,7 @@
 # Home Assistant Tray Menu
-<a href="https://github.com/PascalLuginbuehl/home-assistant-tray-menu/releases" target="_blank">
-  <img src="https://img.shields.io/github/package-json/v/PascalLuginbuehl/home-assistant-tray-menu" alt="Latest release" />
-  <img src="https://img.shields.io/github/downloads/pascalluginbuehl/home-assistant-tray-menu/total" alt="downloads">
+<a href="https://github.com/harrismck/home-assistant-tray-menu/releases" target="_blank">
+  <img src="https://img.shields.io/github/package-json/v/harrismck/home-assistant-tray-menu" alt="Latest release" />
+  <img src="https://img.shields.io/github/downloads/harrismck/home-assistant-tray-menu/total" alt="downloads">
 </a>
 
 Home Assistant integration into the Windows System Tray.
@@ -16,7 +16,7 @@ For easy configuration, entities can be added, sorted, and edited using a GUI.
 ![Settings](https://github.com/PascalLuginbuehl/home-assistant-tray-menu/assets/17087783/0f0b0810-9682-4ea4-80b6-b1b557d89ea0)
 
 # Installation
-- Download from the [Releases page](https://github.com/PascalLuginbuehl/home-assistant-tray-menu/releases) and run the installer EXE.
+- Download from the [Releases page](https://github.com/harrismck/home-assistant-tray-menu/releases) and run the installer EXE.
 - A "Windows protected your PC" message will pop up, click "More info" and then "Run anyway" This is a precaution from Windows because this application is not signed.
 - Once the installation is complete, you should see the Home Assistant icon in your system tray.
 - Right-click on the tray icon to open settings
